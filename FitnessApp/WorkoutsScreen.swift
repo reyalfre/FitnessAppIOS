@@ -110,6 +110,21 @@ struct WorkoutCard: View {
     let onToggle: () -> Void
     let onComplete: () -> Void
 
+    private var isCompleted: Bool { workout.completed }
+    private var gradientColors: [Color] { workout.gradient }
+    private var headerGradient: LinearGradient {
+        LinearGradient(colors: gradientColors, startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+    private var actionGradient: LinearGradient {
+        LinearGradient(colors: gradientColors, startPoint: .leading, endPoint: .trailing)
+    }
+    private var chevronName: String { expanded ? "chevron.up" : "chevron.down" }
+    private var summaryText: String {
+        "\(workout.durationMin) min  •  \(workout.caloriesBurned) kcal  •  \(workout.category.rawValue)"
+    }
+    private var overlayStroke: Color { isCompleted ? Color.neon.opacity(0.5) : Color.ringBg }
+    private var exercises: [ExerciseTemplate] { workout.exercises }
+
     var body: some View {
         VStack(spacing: 0) {
             // ── Header row ────────────────────────────────
@@ -117,7 +132,7 @@ struct WorkoutCard: View {
                 // Gradient icon
                 ZStack {
                     RoundedRectangle(cornerRadius: 14)
-                        .fill(LinearGradient(colors: workout.gradient, startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .fill(headerGradient)
                         .frame(width: 52, height: 52)
                     Image(systemName: workout.category.icon)
                         .font(.system(size: 22, weight: .semibold))
@@ -127,66 +142,32 @@ struct WorkoutCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(workout.name)
                         .font(.system(size: 16, weight: .bold)).foregroundStyle(Color.textPri)
-                    Text("\(workout.durationMin) min  •  \(workout.caloriesBurned) kcal  •  \(workout.category.rawValue)")
+                    Text(summaryText)
                         .font(.system(size: 12)).foregroundStyle(Color.textSec)
                 }
                 Spacer()
 
-                if workout.completed {
+                if isCompleted {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(Color.neon).font(.system(size: 22))
                 } else {
-                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                    Image(systemName: chevronName)
                         .foregroundStyle(Color.textSec).font(.system(size: 16))
                 }
             }
             .padding(16)
             .contentShape(Rectangle())
-            .onTapGesture { if !workout.completed { withAnimation(.spring(response: 0.4)) { onToggle() } } }
+            .onTapGesture { if !isCompleted { withAnimation(.spring(response: 0.4)) { onToggle() } } }
 
             // ── Expanded detail ───────────────────────────
-            if expanded && !workout.completed {
+            if expanded && !isCompleted {
                 Divider().background(Color.ringBg).padding(.horizontal, 16)
-                VStack(alignment: .leading, spacing: 14) {
-
-                    // Stat chips
-                    HStack(spacing: 8) {
-                        statChip("⏱ \(workout.durationMin) min")
-                        statChip("🔥 \(workout.caloriesBurned) kcal")
-                        if workout.sets > 0 { statChip("💪 \(workout.sets)×\(workout.reps)") }
-                    }
-
-                    // Exercise list
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(Array(workout.exercises.enumerated()), id: \.0) { i, ex in
-                            HStack(spacing: 10) {
-                                ZStack {
-                                    Circle()
-                                        .fill(LinearGradient(colors: workout.gradient, startPoint: .topLeading, endPoint: .bottomTrailing))
-                                        .frame(width: 24, height: 24)
-                                    Text("\(i+1)")
-                                        .font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
-                                }
-                                Text(ex).font(.system(size: 14)).foregroundStyle(Color.textPri)
-                            }
-                        }
-                    }
-
-                    // Start button
-                    Button(action: onComplete) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "play.fill")
-                            Text("Start & Complete")
-                                .font(.system(size: 15, weight: .bold))
-                        }
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity).frame(height: 48)
-                        .background(
-                            LinearGradient(colors: workout.gradient, startPoint: .leading, endPoint: .trailing)
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                    }
-                }
+                WorkoutExpandedDetail(
+                    workout: workout,
+                    headerGradient: headerGradient,
+                    actionGradient: actionGradient,
+                    onComplete: onComplete
+                )
                 .padding(16)
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
@@ -195,14 +176,75 @@ struct WorkoutCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 22))
         .overlay(
             RoundedRectangle(cornerRadius: 22)
-                .stroke(workout.completed ? Color.neon.opacity(0.5) : Color.ringBg, lineWidth: 1)
+                .stroke(overlayStroke, lineWidth: 1)
         )
-        .animation(.spring(response: 0.4), value: workout.completed)
+        .animation(.spring(response: 0.4), value: isCompleted)
     }
 
     private func statChip(_ text: String) -> some View {
         Text(text).font(.system(size: 12)).foregroundStyle(Color.textSec)
             .padding(.horizontal, 10).padding(.vertical, 6)
             .background(Color.ringBg).clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+private struct WorkoutExpandedDetail: View {
+    let workout: WorkoutSession
+    let headerGradient: LinearGradient
+    let actionGradient: LinearGradient
+    let onComplete: () -> Void
+
+    private var exercises: [ExerciseTemplate] { workout.exercises }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            // Stat chips
+            HStack(spacing: 8) {
+                Text("⏱ \(workout.durationMin) min")
+                    .font(.system(size: 12)).foregroundStyle(Color.textSec)
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(Color.ringBg).clipShape(RoundedRectangle(cornerRadius: 10))
+                Text("🔥 \(workout.caloriesBurned) kcal")
+                    .font(.system(size: 12)).foregroundStyle(Color.textSec)
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(Color.ringBg).clipShape(RoundedRectangle(cornerRadius: 10))
+                if workout.sets > 0 {
+                    Text("💪 \(workout.sets)×\(workout.reps)")
+                        .font(.system(size: 12)).foregroundStyle(Color.textSec)
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(Color.ringBg).clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+            }
+
+            // Exercise list
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(exercises.indices, id: \.self) { i in
+                    let ex = exercises[i]
+                    HStack(spacing: 10) {
+                        ZStack {
+                            Circle()
+                                .fill(headerGradient)
+                                .frame(width: 24, height: 24)
+                            Text("\(i+1)")
+                                .font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
+                        }
+                        Text(ex.name).font(.system(size: 14)).foregroundStyle(Color.textPri)
+                    }
+                }
+            }
+
+            // Start button
+            Button(action: onComplete) {
+                HStack(spacing: 8) {
+                    Image(systemName: "play.fill")
+                    Text("Start & Complete")
+                        .font(.system(size: 15, weight: .bold))
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity).frame(height: 48)
+                .background(actionGradient)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+            }
+        }
     }
 }

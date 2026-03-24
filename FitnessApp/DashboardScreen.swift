@@ -229,6 +229,17 @@ struct DashboardScreen: View {
         .padding(.top, 8)
     }
 
+    // ── Helpers ───────────────────────────────────────────
+    /*
+    private func shortWeekdays() -> [String] {
+        let cal = Calendar.current
+        let today = Date()
+        return (6...0).reversed().map { offset -> String in
+            let d = cal.date(byAdding: .day, value: -offset, to: today)!
+            return cal.shortWeekdaySymbols[cal.component(.weekday, from: d) - 1].prefix(1).uppercased()
+        }
+    }
+     */
     private func shortWeekdays() -> [String] {
         let cal = Calendar.current
         let today = Date()
