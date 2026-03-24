@@ -185,9 +185,8 @@ struct TimerScreen: View {
         .onTapGesture { state.start(name: preset.name, work: preset.work, rest: preset.rest, rounds: preset.rounds) }
     }
 }
-
-// ── Expose tick for skip ──────────────────────────────────
 /*
+// ── Expose tick for skip ──────────────────────────────────
 extension TimerState {
     func tick() { tickInternal() }
     private func tickInternal() {
