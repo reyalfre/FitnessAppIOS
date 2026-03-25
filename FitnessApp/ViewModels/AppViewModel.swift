@@ -34,12 +34,12 @@ class AppViewModel {
         workouts.forEach { context.insert($0) }
 
         let achievements: [Achievement] = [
-            .init(id: 1, title: "First Sweat",    desc: "Complete your first workout",  icon: "🏅"),
-            .init(id: 2, title: "Hat Trick",      desc: "Complete 3 workouts",           icon: "🎯"),
-            .init(id: 3, title: "Hydration Hero", desc: "Reach your daily water goal",  icon: "💧"),
-            .init(id: 4, title: "Early Bird",     desc: "Workout before 8am",            icon: "🌅"),
-            .init(id: 5, title: "Iron Will",      desc: "7 consecutive active days",     icon: "🔥", unlocked: true, progress: 1),
-            .init(id: 6, title: "10K Club",       desc: "Walk 10,000 steps in a day",   icon: "👟", unlocked: true, progress: 1),
+            .init(id: 1, title: "First Sweat",    desc: "Complete your first workout",  icon: "\u{1F3C5}"), // 🏅
+            .init(id: 2, title: "Hat Trick",      desc: "Complete 3 workouts",           icon: "\u{1F3AF}"), // 🎯
+            .init(id: 3, title: "Hydration Hero", desc: "Reach your daily water goal",  icon: "\u{1F4A7}"), // 💧
+            .init(id: 4, title: "Early Bird",     desc: "Workout before 8am",            icon: "\u{1F305}"), // 🌅
+            .init(id: 5, title: "Iron Will",      desc: "7 consecutive active days",     icon: "\u{1F525}", unlocked: true, progress: 1), // 🔥
+            .init(id: 6, title: "10K Club",       desc: "Walk 10,000 steps in a day",   icon: "\u{1F45F}", unlocked: true, progress: 1)  // 👟
         ]
         achievements.forEach { context.insert($0) }
 
