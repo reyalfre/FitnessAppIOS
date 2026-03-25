@@ -111,16 +111,13 @@ struct AchievementCard: View {
     }
 }
 
-// ══════════════════════════════════════════════════════════
-//  PROFILE SCREEN
-// ══════════════════════════════════════════════════════════
-
 struct ProfileScreen: View {
     @Query private var profiles: [UserProfile]
     @Environment(\.modelContext) private var context
 
     @State private var editing = false
     @State private var draftName   = ""
+    @State private var draftAge   = ""
     @State private var draftWeight = ""
     @State private var draftHeight = ""
     @State private var draftGoal   = ""
@@ -186,6 +183,7 @@ struct ProfileScreen: View {
                                 if editing {
                                     if let p = profiles.first {
                                         p.name       = draftName.isEmpty ? p.name : draftName
+                                        p.age     = Int(draftAge) ?? p.age
                                         p.weight     = Float(draftWeight) ?? p.weight
                                         p.height     = Int(draftHeight) ?? p.height
                                         p.weeklyGoal = Int(draftGoal)   ?? p.weeklyGoal
@@ -205,6 +203,7 @@ struct ProfileScreen: View {
 
                         VStack(spacing: 10) {
                             profileRow("Name",        editing ? $draftName   : .constant(profile.name),    editable: editing)
+                            profileRow("Age", editing ? $draftAge  : .constant("\(profile.age)"), editable: editing)
                             profileRow("Weight (kg)", editing ? $draftWeight : .constant("\(Int(profile.weight))"), editable: editing)
                             profileRow("Height (cm)", editing ? $draftHeight : .constant("\(profile.height)"),      editable: editing)
                             profileRow("Weekly Goal", editing ? $draftGoal   : .constant("\(profile.weeklyGoal)"),  editable: editing)
