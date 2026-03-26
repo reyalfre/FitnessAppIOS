@@ -25,9 +25,9 @@ class DailyLog {
 
     init() {
         self.date = Calendar.current.startOfDay(for: Date())
-        self.steps = 8432; self.caloriesBurned = 1560; self.caloriesGoal = 2000
-        self.waterMl = 2100; self.waterGoalMl = 3000
-        self.activeMinutes = 47; self.activeGoalMin = 60
+        self.steps = 8432; self.caloriesBurned = 0; self.caloriesGoal = 1910
+        self.waterMl = 0; self.waterGoalMl = 3000
+        self.activeMinutes = 0; self.activeGoalMin = 60
         self.heartRate = 72; self.sleepHours = 7.3
     }
 

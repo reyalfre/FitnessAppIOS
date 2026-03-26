@@ -5,9 +5,8 @@
 //  Created by Equipo 8 on 23/3/26.
 //
 
-
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct DashboardScreen: View {
     @Query private var profiles: [UserProfile]
@@ -36,6 +35,15 @@ struct DashboardScreen: View {
                     weeklyChart
                     todaysGoals
                     Spacer(minLength: 16)
+                }
+            }
+            .onAppear {
+                // 🔥 Reset automático si es un nuevo día
+                if !Calendar.current.isDate(log.date, inSameDayAs: Date()) {
+                    log.date = Calendar.current.startOfDay(for: Date())
+                    log.activeMinutes = 0
+
+                    try? context.save()
                 }
             }
         }
@@ -68,7 +76,11 @@ struct DashboardScreen: View {
         Circle()
             .fill(Color.cardDark)
             .frame(width: 42, height: 42)
-            .overlay(Image(systemName: systemName).foregroundStyle(color).font(.system(size: 17)))
+            .overlay(
+                Image(systemName: systemName).foregroundStyle(color).font(
+                    .system(size: 17)
+                )
+            )
             .overlay(Circle().stroke(color.opacity(0.3), lineWidth: 1))
     }
 
@@ -76,13 +88,25 @@ struct DashboardScreen: View {
     private var activityRings: some View {
         ZStack {
             // Outer glow
-            Circle().fill(Color.neon.opacity(0.06)).frame(width: 230).blur(radius: 20)
+            Circle().fill(Color.neon.opacity(0.06)).frame(width: 230).blur(
+                radius: 20
+            )
 
             // Outer ring — Calories
-            ArcRing(progress: log.caloriePct, size: 220, lineWidth: 20, colors: [Color.neon, Color.blue])
+            ArcRing(
+                progress: log.caloriePct,
+                size: 220,
+                lineWidth: 20,
+                colors: [Color.neon, Color.blue]
+            )
 
             // Inner ring — Active minutes
-            ArcRing(progress: log.activePct, size: 166, lineWidth: 13, colors: [Color.accent, Color.pink])
+            ArcRing(
+                progress: log.activePct,
+                size: 166,
+                lineWidth: 13,
+                colors: [Color.accent, Color.pink]
+            )
 
             VStack(spacing: 4) {
                 Text("\(Int(log.caloriePct * 100))%")
@@ -92,7 +116,10 @@ struct DashboardScreen: View {
                     .font(.system(size: 12, weight: .regular))
                     .foregroundStyle(Color.textSec)
                     .tracking(1.5)
-                NeonBadge(text: "\(log.caloriesBurned) / \(log.caloriesGoal) kcal", color: Color.neon)
+                NeonBadge(
+                    text: "\(log.caloriesBurned) / \(log.caloriesGoal) kcal",
+                    color: Color.neon
+                )
             }
         }
         .padding(.vertical, 12)
@@ -101,26 +128,60 @@ struct DashboardScreen: View {
     // ── Quick Stats ───────────────────────────────────────
     private var quickStats: some View {
         HStack(spacing: 10) {
-            statChip(icon: "figure.walk", value: "\(log.steps)", label: "Steps", color: Color.orange)
-            statChip(icon: "heart.fill",  value: "\(log.heartRate)", label: "BPM", color: Color(hex: "FF4D6D"))
-            statChip(icon: "drop.fill",   value: "\(log.waterMl)ml", label: "Water", color: Color.blue)
-            statChip(icon: "moon.fill",   value: "\(String(format: "%.1f", log.sleepHours))h", label: "Sleep", color: Color.accent)
+            statChip(
+                icon: "figure.walk",
+                value: "\(log.steps)",
+                label: "Steps",
+                color: Color.orange
+            )
+            statChip(
+                icon: "heart.fill",
+                value: "\(log.heartRate)",
+                label: "BPM",
+                color: Color(hex: "FF4D6D")
+            )
+            statChip(
+                icon: "drop.fill",
+                value: "\(log.waterMl)ml",
+                label: "Water",
+                color: Color.blue
+            )
+            statChip(
+                icon: "moon.fill",
+                value: "\(String(format: "%.1f", log.sleepHours))h",
+                label: "Sleep",
+                color: Color.accent
+            )
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 4)
     }
 
-    private func statChip(icon: String, value: String, label: String, color: Color) -> some View {
+    private func statChip(
+        icon: String,
+        value: String,
+        label: String,
+        color: Color
+    ) -> some View {
         VStack(spacing: 5) {
-            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(color)
-            Text(value).font(.system(size: 13, weight: .bold)).foregroundStyle(Color.textPri)
+            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(
+                color
+            )
+            Text(value).font(.system(size: 13, weight: .bold)).foregroundStyle(
+                Color.textPri
+            )
             Text(label).font(.system(size: 10)).foregroundStyle(Color.textSec)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .background(Color.cardDark)
         .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(color.opacity(0.2), lineWidth: 1))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16).stroke(
+                color.opacity(0.2),
+                lineWidth: 1
+            )
+        )
     }
 
     // ── Water Tracker ─────────────────────────────────────
@@ -131,15 +192,24 @@ struct DashboardScreen: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(log.waterMl) ml")
-                            .font(.system(size: 28, weight: .bold)).foregroundStyle(Color.textPri)
+                            .font(.system(size: 28, weight: .bold))
+                            .foregroundStyle(Color.textPri)
                         Text("of \(log.waterGoalMl) ml goal")
-                            .font(.system(size: 12)).foregroundStyle(Color.textSec)
+                            .font(.system(size: 12)).foregroundStyle(
+                                Color.textSec
+                            )
                     }
                     Spacer()
                     ZStack {
-                        ArcRing(progress: log.waterPct, size: 60, lineWidth: 7, colors: [Color.blue, Color(hex: "00D4FF")])
+                        ArcRing(
+                            progress: log.waterPct,
+                            size: 60,
+                            lineWidth: 7,
+                            colors: [Color.blue, Color(hex: "00D4FF")]
+                        )
                         Text("\(Int(log.waterPct * 100))%")
-                            .font(.system(size: 12, weight: .bold)).foregroundStyle(Color.blue)
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(Color.blue)
                     }
                 }
 
@@ -147,17 +217,28 @@ struct DashboardScreen: View {
                     ForEach([150, 250, 350, 500], id: \.self) { ml in
                         Button("+\(ml)ml") {
                             if log.waterMl < log.waterGoalMl {
-                                log.waterMl = min(log.waterMl + ml, log.waterGoalMl)
+                                log.waterMl = min(
+                                    log.waterMl + ml,
+                                    log.waterGoalMl
+                                )
                                 try? context.save()
                             }
                         }
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(log.waterMl < log.waterGoalMl ? Color.blue : Color.textSec)
+                        .foregroundStyle(
+                            log.waterMl < log.waterGoalMl
+                                ? Color.blue : Color.textSec
+                        )
                         .frame(maxWidth: .infinity).frame(height: 34)
                         .background(Color.ringBg)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(
-                            log.waterMl < log.waterGoalMl ? Color.blue.opacity(0.4) : Color.clear, lineWidth: 1))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10).stroke(
+                                log.waterMl < log.waterGoalMl
+                                    ? Color.blue.opacity(0.4) : Color.clear,
+                                lineWidth: 1
+                            )
+                        )
                     }
                 }
             }
@@ -181,7 +262,9 @@ struct DashboardScreen: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(data[todayIdx]) kcal today")
-                        .font(.system(size: 18, weight: .bold)).foregroundStyle(Color.textPri)
+                        .font(.system(size: 18, weight: .bold)).foregroundStyle(
+                            Color.textPri
+                        )
                     Text("avg \(data.reduce(0,+)/data.count) kcal/day")
                         .font(.system(size: 12)).foregroundStyle(Color.textSec)
                 }
@@ -191,15 +274,39 @@ struct DashboardScreen: View {
                         let isToday = i == todayIdx
                         VStack(spacing: 6) {
                             RoundedRectangle(cornerRadius: 7)
-                                .fill(isToday
-                                    ? LinearGradient(colors: [Color.neon, Color.blue], startPoint: .top, endPoint: .bottom)
-                                    : LinearGradient(colors: [Color.ringBg, Color.ringBg], startPoint: .top, endPoint: .bottom))
+                                .fill(
+                                    isToday
+                                        ? LinearGradient(
+                                            colors: [Color.neon, Color.blue],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        )
+                                        : LinearGradient(
+                                            colors: [
+                                                Color.ringBg, Color.ringBg,
+                                            ],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        )
+                                )
                                 .frame(maxWidth: .infinity)
                                 .frame(height: pct * 100)
-                                .animation(.easeOut(duration: 0.7).delay(Double(i) * 0.06), value: pct)
+                                .animation(
+                                    .easeOut(duration: 0.7).delay(
+                                        Double(i) * 0.06
+                                    ),
+                                    value: pct
+                                )
                             Text(days[i])
-                                .font(.system(size: 11, weight: isToday ? .bold : .regular))
-                                .foregroundStyle(isToday ? Color.neon : Color.textSec)
+                                .font(
+                                    .system(
+                                        size: 11,
+                                        weight: isToday ? .bold : .regular
+                                    )
+                                )
+                                .foregroundStyle(
+                                    isToday ? Color.neon : Color.textSec
+                                )
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -219,10 +326,30 @@ struct DashboardScreen: View {
         VStack(spacing: 0) {
             SectionHeader(title: "Today's Goals")
             VStack(spacing: 10) {
-                GoalProgressRow(label: "Calories",   current: log.caloriesBurned, total: log.caloriesGoal,  color: Color.orange)
-                GoalProgressRow(label: "Active Min", current: log.activeMinutes,  total: log.activeGoalMin, color: Color.neon)
-                GoalProgressRow(label: "Hydration",  current: log.waterMl/100,    total: log.waterGoalMl/100, color: Color.blue)
-                GoalProgressRow(label: "Steps",      current: log.steps/100,      total: 100,               color: Color.accent)
+                GoalProgressRow(
+                    label: "Calories",
+                    current: log.caloriesBurned,
+                    total: log.caloriesGoal,
+                    color: Color.orange
+                )
+                GoalProgressRow(
+                    label: "Active Min",
+                    current: log.activeMinutes,
+                    total: log.activeGoalMin,
+                    color: Color.neon
+                )
+                GoalProgressRow(
+                    label: "Hydration",
+                    current: log.waterMl / 100,
+                    total: log.waterGoalMl / 100,
+                    color: Color.blue
+                )
+                GoalProgressRow(
+                    label: "Steps",
+                    current: log.steps / 100,
+                    total: 100,
+                    color: Color.accent
+                )
             }
             .padding(.horizontal, 20)
         }
@@ -234,7 +361,8 @@ struct DashboardScreen: View {
         let today = Date()
         return (0...6).map { offset -> String in
             let d = cal.date(byAdding: .day, value: -(6 - offset), to: today)!
-            return cal.shortWeekdaySymbols[cal.component(.weekday, from: d) - 1].prefix(1).uppercased()
+            return cal.shortWeekdaySymbols[cal.component(.weekday, from: d) - 1]
+                .prefix(1).uppercased()
         }
     }
 }
